@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0d0d0d">
+  <title>Get A Life</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0d0d0d;
+      --card:      #161616;
+      --card2:     #1f1f1f;
+      --accent:    #FF5733;
+      --accent-lo: rgba(255, 87, 51, 0.13);
+      --accent-md: rgba(255, 87, 51, 0.28);
+      --white:     #ffffff;
+      --muted:     #6b6b6b;
+      --border:    #2a2a2a;
+      --text:      #ebebeb;
+      --r:         18px;
+      --r-sm:      11px;
+    }
+
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      background: #000;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      justify-content: center;
+    }
+
+    #app {
+      width: 100%;
+      max-width: 390px;
+      height: 100vh;
+      height: 100dvh;
+      background: var(--bg);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ── Screens ── */
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      padding: env(safe-area-inset-top, 0px) 24px env(safe-area-inset-bottom, 0px);
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-width: none;
+      opacity: 0;
+      transform: translateX(30px);
+      transition: opacity 0.28s ease, transform 0.28s ease;
+      pointer-events: none;
+    }
+    .screen::-webkit-scrollbar { display: none; }
+    .screen.active  { opacity: 1; transform: translateX(0); pointer-events: auto; }
+    .screen.out-left { opacity: 0; transform: translateX(-30px); pointer-events: none; }
+    .screen.slide-back { transform: translateX(-30px); }
+
+    /* ── Typography ── */
+    .t-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1.6px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .t-accent-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1.6px;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    /* ── Buttons ── */
+    .btn {
+      border: none;
+      border-radius: var(--r);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+      padding: 17px 24px;
+      letter-spacing: 0.1px;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .btn:active { transform: scale(0.96); opacity: 0.88; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1.5px solid var(--border);
+    }
+    .btn:disabled { opacity: 0.32; pointer-events: none; }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--card);
+      border-radius: var(--r);
+      padding: 20px;
+    }
+
+    /* ═══════════════════════════
+       SPLASH
+    ═══════════════════════════ */
+    #splash { justify-content: space-between; padding-top: max(env(safe-area-inset-top, 0px), 72px); padding-bottom: max(env(safe-area-inset-bottom, 0px), 52px); }
+
+    .splash-body { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 20px; }
+
+    .splash-icon {
+      width: 76px; height: 76px;
+      background: var(--accent);
+      border-radius: 24px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.1rem;
+      box-shadow: 0 0 0 8px var(--accent-lo), 0 16px 48px rgba(255,87,51,0.35);
+      margin-bottom: 4px;
+    }
+    .splash-title { font-size: 3rem; font-weight: 800; letter-spacing: -1.5px; line-height: 1; color: var(--white); }
+    .splash-tag   { font-size: 1.1rem; color: var(--muted); font-weight: 400; }
+
+    .splash-foot { display: flex; flex-direction: column; gap: 10px; }
+
+    /* ═══════════════════════════
+       ONBOARDING
+    ═══════════════════════════ */
+    #onboarding { padding-top: max(env(safe-area-inset-top, 0px), 52px); padding-bottom: max(env(safe-area-inset-bottom, 0px), 40px); gap: 0; }
+
+    .ob-head { margin-bottom: 28px; }
+    .ob-head h2 { font-size: 1.65rem; font-weight: 800; letter-spacing: -0.5px; color: var(--white); margin-bottom: 6px; }
+    .ob-head p  { font-size: 0.92rem; color: var(--muted); }
+
+    .prog-track { display: flex; gap: 5px; margin-bottom: 28px; }
+    .prog-seg {
+      height: 4px; flex: 1; border-radius: 2px;
+      background: var(--border);
+      transition: background 0.3s ease;
+    }
+    .prog-seg.done   { background: var(--accent); opacity: 0.5; }
+    .prog-seg.active { background: var(--accent); }
+
+    .q-card {
+      background: var(--card);
+      border-radius: var(--r);
+      padding: 24px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+    .q-num  { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1.6px; font-weight: 700; color: var(--accent); margin-bottom: 14px; }
+    .q-text { font-size: 1.1rem; font-weight: 600; color: var(--white); line-height: 1.45; margin-bottom: 22px; }
+
+    .options { display: flex; flex-direction: column; gap: 9px; }
+    .opt {
+      background: var(--card2);
+      border: 1.5px solid transparent;
+      border-radius: var(--r-sm);
+      padding: 14px 16px;
+      font-size: 0.93rem;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      line-height: 1.4;
+      transition: border-color 0.18s, background 0.18s, color 0.18s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .opt:active  { background: var(--accent-lo); }
+    .opt.selected { border-color: var(--accent); background: var(--accent-lo); color: var(--white); }
+
+    .ob-nav { margin-top: 20px; }
+
+    /* ═══════════════════════════
+       RESULT
+    ═══════════════════════════ */
+    #result { justify-content: center; align-items: center; gap: 0; padding-top: max(env(safe-area-inset-top, 0px), 40px); padding-bottom: max(env(safe-area-inset-bottom, 0px), 48px); }
+
+    .result-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; text-align: center; }
+
+    .result-emoji {
+      font-size: 5rem; line-height: 1;
+      animation: pop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+    }
+    @keyframes pop { from { transform: scale(0) rotate(-15deg); opacity: 0; } to { transform: scale(1) rotate(0deg); opacity: 1; } }
+
+    .result-badge { display: inline-flex; flex-direction: column; align-items: center; gap: 8px; }
+    .result-level-name { font-size: 2.6rem; font-weight: 800; letter-spacing: -1px; color: var(--white); }
+    .result-desc { font-size: 0.95rem; color: var(--muted); max-width: 270px; line-height: 1.6; }
+
+    .result-cta { width: 100%; }
+
+    /* ═══════════════════════════
+       HOME / DASHBOARD
+    ═══════════════════════════ */
+    #home { padding-top: max(env(safe-area-inset-top, 0px), 52px); padding-bottom: max(env(safe-area-inset-bottom, 0px), 48px); gap: 14px; }
+
+    .home-topbar { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+    .home-greeting { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1.6px; color: var(--muted); font-weight: 600; margin-bottom: 5px; }
+    .home-level-name { font-size: 2.1rem; font-weight: 800; letter-spacing: -0.8px; color: var(--white); }
+    .lvl-pill {
+      background: var(--accent-lo);
+      border: 1px solid var(--accent-md);
+      color: var(--accent);
+      padding: 6px 13px;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      flex-shrink: 0;
+      margin-top: 4px;
+    }
+
+    /* XP card */
+    .xp-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 13px; }
+    .xp-val  { font-size: 0.82rem; font-weight: 700; color: var(--accent); }
+    .xp-track { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+    .xp-fill  {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent) 0%, #ff8a65 100%);
+      border-radius: 4px;
+      width: 0%;
+      transition: width 1.1s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* Day card */
+    .day-card { display: flex; align-items: center; gap: 16px; }
+    .day-icon {
+      width: 54px; height: 54px; flex-shrink: 0;
+      background: var(--accent-lo);
+      border: 1.5px solid var(--accent-md);
+      border-radius: 16px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem;
+    }
+    .day-body { flex: 1; }
+    .day-count { font-size: 1.15rem; font-weight: 700; color: var(--white); margin: 3px 0 9px; }
+    .day-dots  { display: flex; flex-wrap: wrap; gap: 5px; }
+    .d-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); }
+    .d-dot.on { background: var(--accent); }
+
+    /* Badge shelf */
+    .shelf-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+    .shelf-title { font-size: 0.9rem; font-weight: 700; color: var(--white); }
+    .shelf-count { font-size: 0.78rem; color: var(--muted); }
+    .badges-row { display: flex; gap: 11px; }
+    .badge-slot {
+      width: 58px; height: 58px; border-radius: 15px;
+      background: var(--card2);
+      border: 1.5px dashed var(--border);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.3rem; color: var(--border);
+    }
+
+    .home-cta { margin-top: auto; padding-top: 6px; }
+
+    /* ═══════════════════════════
+       SESSION
+    ═══════════════════════════ */
+    #session { justify-content: center; align-items: center; gap: 22px; padding-top: max(env(safe-area-inset-top, 0px), 40px); padding-bottom: max(env(safe-area-inset-bottom, 0px), 48px); }
+
+    .sess-icon {
+      width: 84px; height: 84px;
+      background: var(--accent-lo);
+      border: 1.5px solid var(--accent-md);
+      border-radius: 26px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.4rem;
+    }
+    .sess-title { font-size: 1.9rem; font-weight: 800; letter-spacing: -0.5px; color: var(--white); text-align: center; }
+    .sess-sub   { font-size: 0.93rem; color: var(--muted); text-align: center; line-height: 1.6; }
+    .sess-back  { width: 100%; margin-top: 8px; }
+
+  </style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ──────────────────────────────────────────
+// DATA
+// ──────────────────────────────────────────
+const LEVELS = {
+  1: { title: 'Outcast',          emoji: '🪨', desc: 'Social situations feel draining and difficult. You prefer solitude — but growth starts here.',  maxXP: 200, maxDays: 10 },
+  2: { title: 'Wallflower',       emoji: '🌿', desc: 'You observe more than you participate. You have hidden potential ready to unlock.',              maxXP: 300, maxDays: 10 },
+  3: { title: 'Conversationalist',emoji: '💬', desc: 'You can hold a conversation. Now it\'s time to master presence, charisma, and real connection.', maxXP: 400, maxDays: 10 },
+};
+
+const QS = [
+  {
+    text: 'You walk into a party where you only know the host. You…',
+    opts: [
+      { text: 'Find a corner and wait for people to come to me', score: 0 },
+      { text: 'Stay near the host for most of the night',         score: 1 },
+      { text: 'Introduce myself to a few people within 30 min',   score: 2 },
+    ]
+  },
+  {
+    text: 'Someone gives you a compliment you feel you don\'t deserve. You…',
+    opts: [
+      { text: 'Dismiss it and change the subject fast',  score: 0 },
+      { text: 'Say "thanks" awkwardly and move on',      score: 1 },
+      { text: 'Accept it gracefully and keep engaging',  score: 2 },
+    ]
+  },
+  {
+    text: 'You need to call a stranger to sort out a problem. You…',
+    opts: [
+      { text: 'Put it off for days — or avoid it entirely',        score: 0 },
+      { text: 'Do it, but rehearse the whole thing beforehand',    score: 1 },
+      { text: 'Pick up the phone and just deal with it',           score: 2 },
+    ]
+  },
+  {
+    text: 'In a group chat, someone says something you strongly disagree with. You…',
+    opts: [
+      { text: 'Stay quiet — not worth the conflict',           score: 0 },
+      { text: 'Drop a vague hint but don\'t push it',          score: 1 },
+      { text: 'Respectfully but clearly share your own view',  score: 2 },
+    ]
+  },
+];
+
+// ──────────────────────────────────────────
+// STATE
+// ──────────────────────────────────────────
+function loadState() {
+  try { const r = localStorage.getItem('gal_v1'); if (r) return JSON.parse(r); } catch {}
+  return null;
+}
+function saveState(s) {
+  try { localStorage.setItem('gal_v1', JSON.stringify(s)); } catch {}
+}
+function freshState() {
+  return { done: false, level: 1, xp: 0, day: 1 };
+}
+
+let S = loadState() || freshState();
+
+// ──────────────────────────────────────────
+// ROUTER
+// ──────────────────────────────────────────
+function go(id, data = {}, back = false) {
+  const app = document.getElementById('app');
+  const prev = app.querySelector('.screen.active');
+
+  const el = document.createElement('div');
+  el.className = 'screen';
+  el.id = 'screen-' + id;
+  el.innerHTML = html(id, data);
+  if (back) el.classList.add('slide-back');
+  app.appendChild(el);
+
+  if (prev) {
+    prev.classList.remove('active');
+    prev.classList.add(back ? 'out-right' : 'out-left');
+  }
+
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    el.classList.add('active');
+    if (back) el.classList.remove('slide-back');
+    if (prev) setTimeout(() => prev.remove(), 320);
+  }));
+
+  bind(id, data, el);
+}
+
+// ──────────────────────────────────────────
+// HTML TEMPLATES
+// ──────────────────────────────────────────
+function html(id, d) {
+  if (id === 'splash')    return splashHTML();
+  if (id === 'onboarding') return onboardHTML(d);
+  if (id === 'result')    return resultHTML(d);
+  if (id === 'home')      return homeHTML();
+  if (id === 'session')   return sessionHTML();
+  return '';
+}
+
+function splashHTML() {
+  return `
+    <div class="splash-body">
+      <div class="splash-icon">🎯</div>
+      <div>
+        <div class="splash-title">Get A Life</div>
+        <div class="splash-tag" style="margin-top:10px">Train your social game</div>
+      </div>
+    </div>
+    <div class="splash-foot">
+      <button class="btn btn-primary" id="js-start">Get Started</button>
+    </div>`;
+}
+
+function onboardHTML(d) {
+  const qi = d.qi ?? 0;
+  const q  = QS[qi];
+  const segs = QS.map((_, i) =>
+    `<div class="prog-seg ${i < qi ? 'done' : i === qi ? 'active' : ''}"></div>`
+  ).join('');
+  const opts = q.opts.map((o, i) =>
+    `<button class="opt" data-score="${o.score}" data-i="${i}">${o.text}</button>`
+  ).join('');
+  return `
+    <div class="ob-head">
+      <h2>Quick Check-In</h2>
+      <p>4 questions to find your starting level</p>
+    </div>
+    <div class="prog-track">${segs}</div>
+    <div class="q-card">
+      <div class="q-num">Question ${qi + 1} of ${QS.length}</div>
+      <div class="q-text">${q.text}</div>
+      <div class="options">${opts}</div>
+    </div>
+    <div class="ob-nav">
+      <button class="btn btn-primary" id="js-next" disabled>
+        ${qi < QS.length - 1 ? 'Next' : 'See My Level'}
+      </button>
+    </div>`;
+}
+
+function resultHTML(d) {
+  const info = LEVELS[d.level];
+  return `
+    <div class="result-wrap">
+      <div class="result-emoji">${info.emoji}</div>
+      <div class="result-badge">
+        <div class="t-accent-label">Your Starting Level</div>
+        <div class="result-level-name">${info.title}</div>
+      </div>
+      <p class="result-desc">${info.desc}</p>
+    </div>
+    <div class="result-cta">
+      <button class="btn btn-primary" id="js-enter">Enter the Arena →</button>
+    </div>`;
+}
+
+function homeHTML() {
+  const info = LEVELS[S.level];
+  const pct  = Math.min(100, Math.round((S.xp / info.maxXP) * 100));
+  const dots  = Array.from({ length: info.maxDays }, (_, i) =>
+    `<div class="d-dot ${i < S.day - 1 ? 'on' : ''}"></div>`
+  ).join('');
+  return `
+    <div class="home-topbar">
+      <div>
+        <div class="home-greeting">Your Level</div>
+        <div class="home-level-name">${info.title}</div>
+      </div>
+      <div class="lvl-pill">LVL ${S.level}</div>
+    </div>
+
+    <div class="card">
+      <div class="xp-head">
+        <span class="t-label">XP Progress</span>
+        <span class="xp-val">${S.xp} / ${info.maxXP} XP</span>
+      </div>
+      <div class="xp-track"><div class="xp-fill" id="js-xpfill" style="width:0%"></div></div>
+    </div>
+
+    <div class="card day-card">
+      <div class="day-icon">📅</div>
+      <div class="day-body">
+        <div class="t-label">Current Day</div>
+        <div class="day-count">Day ${S.day} of ${info.maxDays}</div>
+        <div class="day-dots">${dots}</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="shelf-head">
+        <span class="shelf-title">Badges</span>
+        <span class="shelf-count">0 earned</span>
+      </div>
+      <div class="badges-row">
+        <div class="badge-slot">🔒</div>
+        <div class="badge-slot">🔒</div>
+        <div class="badge-slot">🔒</div>
+        <div class="badge-slot">🔒</div>
+      </div>
+    </div>
+
+    <div class="home-cta">
+      <button class="btn btn-primary" id="js-session">Start Today's Session</button>
+    </div>`;
+}
+
+function sessionHTML() {
+  return `
+    <div class="sess-icon">⚡</div>
+    <div class="sess-title">Session Coming Soon</div>
+    <p class="sess-sub">Daily challenges and social<br>exercises are on their way.</p>
+    <div class="sess-back">
+      <button class="btn btn-ghost" id="js-back">← Back to Dashboard</button>
+    </div>`;
+}
+
+// ──────────────────────────────────────────
+// EVENT BINDING
+// ──────────────────────────────────────────
+function bind(id, d, el) {
+  if (id === 'splash') {
+    el.querySelector('#js-start').onclick = () =>
+      S.done ? go('home') : go('onboarding', { qi: 0, scores: [] });
+  }
+
+  if (id === 'onboarding') {
+    let picked = null;
+    const scores = d.scores ?? [];
+    const qi     = d.qi     ?? 0;
+    const nextBtn = el.querySelector('#js-next');
+
+    el.querySelectorAll('.opt').forEach(btn => {
+      btn.onclick = () => {
+        el.querySelectorAll('.opt').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+        picked = +btn.dataset.score;
+        nextBtn.disabled = false;
+      };
+    });
+
+    nextBtn.onclick = () => {
+      if (picked === null) return;
+      const newScores = [...scores, picked];
+      if (qi < QS.length - 1) {
+        go('onboarding', { qi: qi + 1, scores: newScores });
+      } else {
+        const total = newScores.reduce((a, b) => a + b, 0);
+        const level = total <= 2 ? 1 : total <= 5 ? 2 : 3;
+        S = { done: true, level, xp: 0, day: 1 };
+        saveState(S);
+        go('result', { level });
+      }
+    };
+  }
+
+  if (id === 'result') {
+    el.querySelector('#js-enter').onclick = () => go('home');
+  }
+
+  if (id === 'home') {
+    requestAnimationFrame(() => {
+      const fill = el.querySelector('#js-xpfill');
+      if (!fill) return;
+      const pct = Math.min(100, Math.round((S.xp / LEVELS[S.level].maxXP) * 100));
+      setTimeout(() => { fill.style.width = pct + '%'; }, 80);
+    });
+    el.querySelector('#js-session').onclick = () => go('session');
+  }
+
+  if (id === 'session') {
+    el.querySelector('#js-back').onclick = () => go('home', {}, true);
+  }
+}
+
+// ──────────────────────────────────────────
+// BOOT
+// ──────────────────────────────────────────
+go(S.done ? 'home' : 'splash');
+</script>
+</body>
+</html>
